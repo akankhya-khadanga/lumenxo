@@ -38,8 +38,15 @@ const CourseViewer = () => {
       setModules(modulesRes.data);
       setProgress(progressRes.data);
       
-      // Select first module by default
-      if (modulesRes.data.length > 0) {
+      // If no modules but course has video, create a default viewing experience
+      if (modulesRes.data.length === 0 && courseRes.data.video_url) {
+        setSelectedModule({
+          id: 'default',
+          title: 'Course Video',
+          description: 'Main course content',
+          video_url: courseRes.data.video_url
+        });
+      } else if (modulesRes.data.length > 0) {
         setSelectedModule(modulesRes.data[0]);
       }
     } catch (error) {
