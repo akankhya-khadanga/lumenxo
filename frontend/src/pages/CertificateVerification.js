@@ -210,10 +210,11 @@ const CertificateVerification = () => {
                 </div>
 
                 <div className="pt-8">
-                  <button className="btn-primary inline-flex items-center gap-2">
+                  <button onClick={handleDownload} className="btn-primary inline-flex items-center gap-2" data-testid="download-certificate-button">
                     <Download className="w-4 h-4" />
                     Download Certificate
                   </button>
+                  <p className="text-xs text-slate-500 mt-3">Founded by Bibhash Panda</p>
                 </div>
               </div>
             </div>
