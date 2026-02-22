@@ -36,6 +36,48 @@ const CertificateVerification = () => {
     }
   };
 
+  const handleDownload = () => {
+    // Create a simple certificate HTML for download
+    const certificateHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <style>
+            body { font-family: Arial; text-align: center; padding: 50px; }
+            .cert { border: 5px solid #3B82F6; padding: 40px; max-width: 800px; margin: 0 auto; }
+            h1 { color: #3B82F6; font-size: 48px; }
+            .name { font-size: 36px; font-weight: bold; color: #06B6D4; margin: 20px 0; }
+            .course { font-size: 24px; color: #333; margin: 20px 0; }
+          </style>
+        </head>
+        <body>
+          <div class="cert">
+            <h1>Certificate of Completion</h1>
+            <p>This is to certify that</p>
+            <div class="name">${certificate.student_name}</div>
+            <p>has successfully completed</p>
+            <div class="course">${certificate.course_name}</div>
+            <p>Duration: ${certificate.duration}</p>
+            <p>Internship ID: ${certificate.internship_id}</p>
+            <p>Issue Date: ${formatDate(certificate.issue_date)}</p>
+            <br><br>
+            <p><strong>LumenXo Software Pvt. Ltd.</strong></p>
+            <p>Founded by Bibhash Panda</p>
+          </div>
+        </body>
+      </html>
+    `;
+    
+    const blob = new Blob([certificateHTML], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `LumenXo_Certificate_${certificate.internship_id}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('Certificate downloaded!');
+  };
+
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
