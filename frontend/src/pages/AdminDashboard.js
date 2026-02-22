@@ -305,8 +305,7 @@ const AdminDashboard = () => {
             {students.map((student, idx) => (
               <div
                 key={student.id}
-                onClick={() => handleStudentClick(student)}
-                className="glass-card p-6 cursor-pointer hover:border-blue-500/50 transition-all"
+                className="glass-card p-6 hover:border-blue-500/50 transition-all"
                 data-testid={`student-card-${idx}`}
               >
                 <div className="flex items-center gap-3 mb-3">
@@ -318,9 +317,22 @@ const AdminDashboard = () => {
                     <p className="text-sm text-slate-400">{student.email}</p>
                   </div>
                 </div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-slate-500 mb-3">
                   <p>ID: {student.internship_id || 'N/A'}</p>
-                  <p className="mt-1">Click to assign courses</p>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleStudentClick(student)}
+                    className="flex-1 btn-primary text-sm py-2"
+                  >
+                    Assign Courses
+                  </button>
+                  <button
+                    onClick={() => handleViewProgress(student)}
+                    className="flex-1 btn-outline text-sm py-2"
+                  >
+                    View Progress
+                  </button>
                 </div>
               </div>
             ))}
