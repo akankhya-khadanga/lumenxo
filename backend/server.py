@@ -383,6 +383,98 @@ async def submit_contact(message: ContactMessage):
     await db.contact_messages.insert_one(message_doc)
     return {"success": True, "message": "Message sent successfully"}
 
+# ============ CERTIFICATE ROUTES ============
+
+@api_router.post("/certificates/verify")
+async def verify_certificate(verify: CertificateVerify):
+    # Search by internship ID or student name
+    query = {
+        "$or": [
+            {"internship_id": verify.search_query},
+            {"student_name": {"$regex": verify.search_query, "$options": "i"}}
+        ]
+    }
+    
+    certificate = await db.certificates.find_one(query, {"_id": 0})
+    
+    if not certificate:
+        raise HTTPException(status_code=404, detail="Certificate not found")
+    
+    return Certificate(**certificate)
+
+@api_router.post("/certificates/generate")
+async def generate_certificate(current_user: User = Depends(get_current_user)):
+    # Check if user has completed any course
+    completed_progress = await db.progress.find_one(
+        {
+            "user_id": current_user.id,
+            "progress_percentage": 100
+        },
+        {"_id": 0}
+    )
+    
+    if not completed_progress:
+        raise HTTPException(status_code=400, detail="No completed courses found")
+    
+    # Get course details
+    course = await db.courses.find_one({"id": completed_progress["course_id"]}, {"_id": 0})
+    
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+    
+    # Check if certificate already exists
+    existing_cert = await db.certificates.find_one({
+        "user_id": current_user.id,
+        "course_id": course["id"]
+    }, {"_id": 0})
+    
+    if existing_cert:
+        return Certificate(**existing_cert)
+    
+    # Create new certificate
+    certificate_doc = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user.id,
+        "course_id": course["id"],
+        "internship_id": current_user.internship_id,
+        "student_name": current_user.name,
+        "course_name": course["title"],
+        "duration": course["duration"],
+        "issue_date": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.certificates.insert_one(certificate_doc)
+    return Certificate(**certificate_doc)
+
+@api_router.get("/certificates/user", response_model=List[Certificate])
+async def get_user_certificates(current_user: User = Depends(get_current_user)):
+    certificates = await db.certificates.find({"user_id": current_user.id}, {"_id": 0}).to_list(100)
+    return [Certificate(**cert) for cert in certificates]
+
+# ============ ADMIN ROUTES ============
+
+@api_router.get("/admin/students", response_model=List[User])
+async def get_all_students(current_user: User = Depends(get_current_user)):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    students = await db.users.find({"role": "student"}, {"_id": 0, "password_hash": 0}).to_list(1000)
+    return [User(**student) for student in students]
+
+@api_router.delete("/courses/{course_id}")
+async def delete_course(course_id: str, current_user: User = Depends(get_current_user)):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    result = await db.courses.delete_one({"id": course_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Course not found")
+    
+    # Also delete associated modules
+    await db.modules.delete_many({"course_id": course_id})
+    
+    return {"success": True, "message": "Course deleted successfully"}
+
 # Include router
 app.include_router(api_router)
 
