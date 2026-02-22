@@ -39,6 +39,7 @@ function AppRoutes() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/verify-certificate" element={<CertificateVerification />} />
+      <Route path="/leaderboard" element={<Leaderboard />} />
       <Route
         path="/dashboard"
         element={
