@@ -1,15 +1,17 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+from passlib.context import CryptContext
+from jose import JWTError, jwt
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +21,353 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# Security
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'lumenxo-secret-key-change-in-production')
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 
-# Create a router with the /api prefix
+security = HTTPBearer()
+
+# Create the main app
+app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
+# ============ MODELS ============
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+class UserBase(BaseModel):
+    name: str
+    email: EmailStr
+    role: str = "student"  # student or admin
+
+class UserCreate(UserBase):
+    password: str
+
+class User(UserBase):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    internship_id: Optional[str] = None
+    created_at: str
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+    user: User
+
+class CourseBase(BaseModel):
+    title: str
+    description: str
+    category: str
+    thumbnail: Optional[str] = None
+    duration: str  # e.g., "8 weeks"
+
+class CourseCreate(CourseBase):
+    pass
+
+class Course(CourseBase):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    created_at: str
+
+class ModuleBase(BaseModel):
+    title: str
+    description: Optional[str] = None
+    order: int
+    video_url: Optional[str] = None
+    notes_url: Optional[str] = None
+    assignments: Optional[str] = None
+
+class ModuleCreate(ModuleBase):
+    course_id: str
+
+class Module(ModuleBase):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    course_id: str
+
+class ProgressBase(BaseModel):
+    user_id: str
+    course_id: str
+    completed_modules: List[str] = []
+    progress_percentage: float = 0.0
+
+class ProgressCreate(ProgressBase):
+    pass
+
+class ProgressUpdate(BaseModel):
+    module_id: str
+    completed: bool
+
+class Progress(ProgressBase):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    last_accessed: str
+
+class ContactMessage(BaseModel):
+    name: str
+    email: EmailStr
+    subject: str
+    message: str
+
+# ============ UTILITY FUNCTIONS ============
+
+def verify_password(plain_password, hashed_password):
+    return pwd_context.verify(plain_password, hashed_password)
+
+def get_password_hash(password):
+    return pwd_context.hash(password)
+
+def create_access_token(data: dict):
+    to_encode = data.copy()
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id: str = payload.get("sub")
+        if user_id is None:
+            raise credentials_exception
+    except JWTError:
+        raise credentials_exception
     
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    user = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if user is None:
+        raise credentials_exception
+    return User(**user)
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+# ============ AUTH ROUTES ============
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
-
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+@api_router.post("/auth/register", response_model=Token)
+async def register(user_input: UserCreate):
+    # Check if user exists
+    existing_user = await db.users.find_one({"email": user_input.email}, {"_id": 0})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    # Generate internship ID for students
+    internship_id = None
+    if user_input.role == "student":
+        internship_id = f"LXO{datetime.now(timezone.utc).year}{str(uuid.uuid4())[:8].upper()}"
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    # Create user
+    user_id = str(uuid.uuid4())
+    user_doc = {
+        "id": user_id,
+        "name": user_input.name,
+        "email": user_input.email,
+        "password_hash": get_password_hash(user_input.password),
+        "role": user_input.role,
+        "internship_id": internship_id,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.users.insert_one(user_doc)
+    
+    # Create token
+    access_token = create_access_token(data={"sub": user_id})
+    
+    user = User(
+        id=user_id,
+        name=user_input.name,
+        email=user_input.email,
+        role=user_input.role,
+        internship_id=internship_id,
+        created_at=user_doc["created_at"]
+    )
+    
+    return Token(access_token=access_token, token_type="bearer", user=user)
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.post("/auth/login", response_model=Token)
+async def login(user_input: UserLogin):
+    # Find user
+    user_doc = await db.users.find_one({"email": user_input.email}, {"_id": 0})
+    if not user_doc:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    # Verify password
+    if not verify_password(user_input.password, user_doc["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
     
-    return status_checks
+    # Create token
+    access_token = create_access_token(data={"sub": user_doc["id"]})
+    
+    user = User(
+        id=user_doc["id"],
+        name=user_doc["name"],
+        email=user_doc["email"],
+        role=user_doc["role"],
+        internship_id=user_doc.get("internship_id"),
+        created_at=user_doc["created_at"]
+    )
+    
+    return Token(access_token=access_token, token_type="bearer", user=user)
 
-# Include the router in the main app
+@api_router.get("/auth/me", response_model=User)
+async def get_me(current_user: User = Depends(get_current_user)):
+    return current_user
+
+# ============ COURSE ROUTES ============
+
+@api_router.get("/courses", response_model=List[Course])
+async def get_courses():
+    courses = await db.courses.find({}, {"_id": 0}).to_list(100)
+    return [Course(**course) for course in courses]
+
+@api_router.get("/courses/{course_id}", response_model=Course)
+async def get_course(course_id: str):
+    course = await db.courses.find_one({"id": course_id}, {"_id": 0})
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+    return Course(**course)
+
+@api_router.post("/courses", response_model=Course)
+async def create_course(
+    course_input: CourseCreate,
+    current_user: User = Depends(get_current_user)
+):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Only admins can create courses")
+    
+    course_id = str(uuid.uuid4())
+    course_doc = {
+        "id": course_id,
+        **course_input.model_dump(),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.courses.insert_one(course_doc)
+    return Course(**course_doc)
+
+# ============ MODULE ROUTES ============
+
+@api_router.get("/modules/{course_id}", response_model=List[Module])
+async def get_modules(course_id: str):
+    modules = await db.modules.find({"course_id": course_id}, {"_id": 0}).sort("order", 1).to_list(100)
+    return [Module(**module) for module in modules]
+
+@api_router.post("/modules", response_model=Module)
+async def create_module(
+    module_input: ModuleCreate,
+    current_user: User = Depends(get_current_user)
+):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Only admins can create modules")
+    
+    module_id = str(uuid.uuid4())
+    module_doc = {
+        "id": module_id,
+        **module_input.model_dump()
+    }
+    
+    await db.modules.insert_one(module_doc)
+    return Module(**module_doc)
+
+# ============ PROGRESS ROUTES ============
+
+@api_router.get("/progress/{course_id}", response_model=Optional[Progress])
+async def get_progress(
+    course_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    progress = await db.progress.find_one(
+        {"user_id": current_user.id, "course_id": course_id},
+        {"_id": 0}
+    )
+    
+    if not progress:
+        # Create initial progress
+        progress_doc = {
+            "id": str(uuid.uuid4()),
+            "user_id": current_user.id,
+            "course_id": course_id,
+            "completed_modules": [],
+            "progress_percentage": 0.0,
+            "last_accessed": datetime.now(timezone.utc).isoformat()
+        }
+        await db.progress.insert_one(progress_doc)
+        return Progress(**progress_doc)
+    
+    return Progress(**progress)
+
+@api_router.post("/progress/{course_id}/update")
+async def update_progress(
+    course_id: str,
+    update: ProgressUpdate,
+    current_user: User = Depends(get_current_user)
+):
+    # Get current progress
+    progress = await db.progress.find_one(
+        {"user_id": current_user.id, "course_id": course_id},
+        {"_id": 0}
+    )
+    
+    if not progress:
+        progress = {
+            "id": str(uuid.uuid4()),
+            "user_id": current_user.id,
+            "course_id": course_id,
+            "completed_modules": [],
+            "progress_percentage": 0.0,
+            "last_accessed": datetime.now(timezone.utc).isoformat()
+        }
+    
+    completed_modules = progress.get("completed_modules", [])
+    
+    if update.completed and update.module_id not in completed_modules:
+        completed_modules.append(update.module_id)
+    elif not update.completed and update.module_id in completed_modules:
+        completed_modules.remove(update.module_id)
+    
+    # Calculate progress percentage
+    total_modules = await db.modules.count_documents({"course_id": course_id})
+    progress_percentage = (len(completed_modules) / total_modules * 100) if total_modules > 0 else 0
+    
+    # Update progress
+    await db.progress.update_one(
+        {"user_id": current_user.id, "course_id": course_id},
+        {
+            "$set": {
+                "completed_modules": completed_modules,
+                "progress_percentage": progress_percentage,
+                "last_accessed": datetime.now(timezone.utc).isoformat()
+            }
+        },
+        upsert=True
+    )
+    
+    return {"success": True, "progress_percentage": progress_percentage}
+
+@api_router.get("/progress/user/all", response_model=List[Progress])
+async def get_user_progress(current_user: User = Depends(get_current_user)):
+    progress_list = await db.progress.find({"user_id": current_user.id}, {"_id": 0}).to_list(100)
+    return [Progress(**p) for p in progress_list]
+
+# ============ CONTACT ROUTE ============
+
+@api_router.post("/contact")
+async def submit_contact(message: ContactMessage):
+    message_doc = {
+        "id": str(uuid.uuid4()),
+        **message.model_dump(),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.contact_messages.insert_one(message_doc)
+    return {"success": True, "message": "Message sent successfully"}
+
+# Include router
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +378,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
