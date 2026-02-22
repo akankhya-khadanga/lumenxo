@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { BookOpen, LogOut, User, Award, Clock, TrendingUp, ChevronRight, Play } from 'lucide-react';
+import { BookOpen, LogOut, User, Award, Clock, TrendingUp, ChevronRight, Play, Trophy } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import axios from 'axios';
 
