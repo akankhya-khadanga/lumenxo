@@ -720,6 +720,10 @@ async def assign_course_to_student(
     if existing:
         return {"success": True, "message": "Course already assigned"}
     
+    # Get student and course details for email
+    student = await db.users.find_one({"id": assignment.student_id}, {"_id": 0})
+    course = await db.courses.find_one({"id": assignment.course_id}, {"_id": 0})
+    
     # Create assignment
     assignment_doc = {
         "id": str(uuid.uuid4()),
@@ -729,7 +733,19 @@ async def assign_course_to_student(
     }
     
     await db.course_assignments.insert_one(assignment_doc)
-    return {"success": True, "message": "Course assigned successfully"}
+    
+    # Send email notification
+    if student and course:
+        try:
+            await send_course_assignment_email(
+                student["email"],
+                student["name"],
+                course["title"]
+            )
+        except Exception as e:
+            logging.error(f"Email sending failed: {str(e)}")
+    
+    return {"success": True, "message": "Course assigned successfully and email sent"}
 
 @api_router.delete("/admin/unassign-course")
 async def unassign_course_from_student(
