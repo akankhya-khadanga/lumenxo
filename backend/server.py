@@ -124,6 +124,10 @@ class Certificate(CertificateBase):
 class CertificateVerify(BaseModel):
     search_query: str  # Can be internship_id or student name
 
+class CourseAssignment(BaseModel):
+    student_id: str
+    course_id: str
+
 class ContactMessage(BaseModel):
     name: str
     email: EmailStr
