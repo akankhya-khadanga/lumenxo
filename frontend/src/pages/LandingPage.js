@@ -439,9 +439,9 @@ const LandingPage = () => {
 
           <div className="grid md:grid-cols-3 gap-6 mt-12">
             {[
-              { icon: Mail, label: 'Email', value: 'info@lumenxo.com' },
-              { icon: Phone, label: 'Phone', value: '+91 98765 43210' },
-              { icon: MapPin, label: 'Location', value: 'Bangalore, India' }
+              { icon: Mail, label: 'Email', value: 'info.lumenxo@gmail.com' },
+              { icon: Phone, label: 'Phone', value: '+91 76569 18304' },
+              { icon: MapPin, label: 'Location', value: 'Balasore, Odisha, India' }
             ].map((contact, idx) => (
               <div key={idx} className="glass-card p-4 text-center">
                 <contact.icon className="w-6 h-6 mx-auto mb-2 text-blue-400" />
