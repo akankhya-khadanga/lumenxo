@@ -480,6 +480,81 @@ async def delete_course(course_id: str, current_user: User = Depends(get_current
     
     return {"success": True, "message": "Course deleted successfully"}
 
+@api_router.post("/admin/assign-course")
+async def assign_course_to_student(
+    assignment: CourseAssignment,
+    current_user: User = Depends(get_current_user)
+):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Check if assignment already exists
+    existing = await db.course_assignments.find_one({
+        "student_id": assignment.student_id,
+        "course_id": assignment.course_id
+    })
+    
+    if existing:
+        return {"success": True, "message": "Course already assigned"}
+    
+    # Create assignment
+    assignment_doc = {
+        "id": str(uuid.uuid4()),
+        "student_id": assignment.student_id,
+        "course_id": assignment.course_id,
+        "assigned_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.course_assignments.insert_one(assignment_doc)
+    return {"success": True, "message": "Course assigned successfully"}
+
+@api_router.delete("/admin/unassign-course")
+async def unassign_course_from_student(
+    assignment: CourseAssignment,
+    current_user: User = Depends(get_current_user)
+):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    result = await db.course_assignments.delete_one({
+        "student_id": assignment.student_id,
+        "course_id": assignment.course_id
+    })
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Assignment not found")
+    
+    return {"success": True, "message": "Course unassigned successfully"}
+
+@api_router.get("/admin/student/{student_id}/courses")
+async def get_student_assigned_courses(
+    student_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Get assigned course IDs
+    assignments = await db.course_assignments.find({"student_id": student_id}, {"_id": 0}).to_list(100)
+    course_ids = [a["course_id"] for a in assignments]
+    
+    # Get course details
+    courses = await db.courses.find({"id": {"$in": course_ids}}, {"_id": 0}).to_list(100)
+    return [Course(**course) for course in courses]
+
+@api_router.get("/courses/assigned", response_model=List[Course])
+async def get_my_assigned_courses(current_user: User = Depends(get_current_user)):
+    # Get courses assigned to current user
+    assignments = await db.course_assignments.find({"student_id": current_user.id}, {"_id": 0}).to_list(100)
+    course_ids = [a["course_id"] for a in assignments]
+    
+    if not course_ids:
+        return []
+    
+    # Get course details
+    courses = await db.courses.find({"id": {"$in": course_ids}}, {"_id": 0}).to_list(100)
+    return [Course(**course) for course in courses]
+
 # Include router
 app.include_router(api_router)
 
