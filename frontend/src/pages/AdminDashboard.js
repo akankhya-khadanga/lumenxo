@@ -140,6 +140,21 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleViewProgress = async (student) => {
+    setSelectedStudent(student);
+    try {
+      // Get student's assigned courses
+      const coursesRes = await axios.get(`${API}/admin/student/${student.id}/courses`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      setStudentCourses(coursesRes.data);
+      setShowProgressModal(true);
+    } catch (error) {
+      toast.error('Failed to load student progress');
+    }
+  };
+
   const handleLogout = () => {
     logout();
     navigate('/login');
