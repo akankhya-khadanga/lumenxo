@@ -73,7 +73,7 @@ const StudentDashboard = () => {
             <img 
               src="https://customer-assets.emergentagent.com/job_train-lumen/artifacts/azwe1n6b_BLACK%20BG%20LUMENXO-2%20TRANSPARENT.png" 
               alt="LumenXo Software" 
-              className="h-10"
+              className="h-12"
             />
           </div>
           <div className="flex items-center gap-4">
