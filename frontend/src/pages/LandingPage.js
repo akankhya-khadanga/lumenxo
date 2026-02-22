@@ -76,7 +76,8 @@ const LandingPage = () => {
               Sign Up
             </button>
             <button
-              onClick={() => navigate('/login')}\n              className="btn-primary"
+              onClick={() => navigate('/login')}
+              className="btn-primary"
               data-testid="nav-login-button"
             >
               Login
