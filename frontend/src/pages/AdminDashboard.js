@@ -296,6 +296,19 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-sm font-medium mb-2">Google Drive Video Link</label>
+                <input
+                  type="url"
+                  value={courseForm.video_url}
+                  onChange={(e) => setCourseForm({ ...courseForm, video_url: e.target.value })}
+                  className="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500"
+                  placeholder="https://drive.google.com/file/d/..."
+                  data-testid="course-video-url-input"
+                />
+                <p className="text-xs text-slate-500 mt-1">Paste the shareable Google Drive link for the course video</p>
+              </div>
+
               <div className="flex gap-4 pt-4">
                 <button type="button" onClick={() => setShowAddCourse(false)} className="flex-1 btn-outline">
                   Cancel
