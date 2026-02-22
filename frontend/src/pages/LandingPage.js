@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Code, Shield, Brain, Globe, Zap, ChevronRight, Award, Users, Clock, Mail, MapPin, Phone, Linkedin, Twitter, Github } from 'lucide-react';
+import { BookOpen, Code, Shield, Brain, Globe, Zap, ChevronRight, Award, Users, Clock, Mail, MapPin, Phone, Linkedin, Twitter, Instagram, Youtube, Facebook } from 'lucide-react';
 import axios from 'axios';
 import { toast } from 'sonner';
+import PromoPopup from '@/components/PromoPopup';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
