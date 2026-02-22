@@ -4,6 +4,8 @@ import LandingPage from '@/pages/LandingPage';
 import LoginPage from '@/pages/LoginPage';
 import StudentDashboard from '@/pages/StudentDashboard';
 import CourseViewer from '@/pages/CourseViewer';
+import CertificateVerification from '@/pages/CertificateVerification';
+import AdminDashboard from '@/pages/AdminDashboard';
 import '@/App.css';
 
 const ProtectedRoute = ({ children, requiredRole }) => {
