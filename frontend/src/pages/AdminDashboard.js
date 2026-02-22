@@ -15,6 +15,9 @@ const AdminDashboard = () => {
   const [courses, setCourses] = useState([]);
   const [students, setStudents] = useState([]);
   const [showAddCourse, setShowAddCourse] = useState(false);
+  const [showAssignCourse, setShowAssignCourse] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [studentCourses, setStudentCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [courseForm, setCourseForm] = useState({
     title: '',
