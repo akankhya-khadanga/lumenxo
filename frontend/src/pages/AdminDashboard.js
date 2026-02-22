@@ -524,6 +524,71 @@ const AdminDashboard = () => {
           </motion.div>
         </div>
       )}
+
+      {/* Student Progress Modal */}
+      {showProgressModal && selectedStudent && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-6">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="glass-card p-8 max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex justify-between items-center mb-6">
+              <div>
+                <h2 className="text-2xl font-bold">Student Progress</h2>
+                <p className="text-slate-400">{selectedStudent.name} ({selectedStudent.internship_id})</p>
+              </div>
+              <button onClick={() => setShowProgressModal(false)} className="text-slate-400 hover:text-white">
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            {studentCourses.length === 0 ? (
+              <div className="text-center py-12 text-slate-400">
+                <BookOpen className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                <p>No courses assigned to this student yet.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {studentCourses.map((course) => (
+                  <div key={course.id} className="glass-card p-6 border border-slate-700">
+                    <div className="flex items-start justify-between mb-3">
+                      <div>
+                        <h3 className="text-lg font-bold">{course.title}</h3>
+                        <p className="text-sm text-slate-400">{course.category} • {course.duration}</p>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm text-slate-500">Completion</div>
+                        <div className="text-2xl font-bold text-blue-400">0%</div>
+                      </div>
+                    </div>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-400">Status:</span>
+                        <span className="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs">
+                          In Progress
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-400">Certificate:</span>
+                        <span className="px-3 py-1 bg-slate-700 text-slate-400 rounded-full text-xs">
+                          Not Issued
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-6 pt-4 border-t border-slate-700">
+              <button onClick={() => setShowProgressModal(false)} className="w-full btn-outline">
+                Close
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 };
