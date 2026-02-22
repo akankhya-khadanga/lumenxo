@@ -84,6 +84,14 @@ const StudentDashboard = () => {
               <div className="text-sm text-slate-400">{user?.email}</div>
             </div>
             <button
+              onClick={() => navigate('/leaderboard')}
+              className="btn-outline flex items-center gap-2"
+              data-testid="leaderboard-button"
+            >
+              <Trophy className="w-4 h-4" />
+              <span className="hidden sm:inline">Leaderboard</span>
+            </button>
+            <button
               onClick={handleLogout}
               className="btn-outline flex items-center gap-2"
               data-testid="logout-button"
