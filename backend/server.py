@@ -182,6 +182,159 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise credentials_exception
     return User(**user)
 
+def generate_qr_code(data: str) -> BytesIO:
+    """Generate QR code and return as BytesIO"""
+    qr = qrcode.QRCode(version=1, box_size=10, border=5)
+    qr.add_data(data)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color="black", back_color="white")
+    buffer = BytesIO()
+    img.save(buffer, format='PNG')
+    buffer.seek(0)
+    return buffer
+
+def generate_certificate_pdf(certificate_data: dict) -> BytesIO:
+    """Generate PDF certificate with QR code"""
+    buffer = BytesIO()
+    c = canvas.Canvas(buffer, pagesize=landscape(letter))
+    width, height = landscape(letter)
+    
+    # Background
+    c.setFillColor(colors.HexColor('#020617'))
+    c.rect(0, 0, width, height, fill=True)
+    
+    # Border
+    c.setStrokeColor(colors.HexColor('#3B82F6'))
+    c.setLineWidth(5)
+    c.rect(30, 30, width-60, height-60, fill=False)
+    
+    # Title
+    c.setFillColor(colors.HexColor('#3B82F6'))
+    c.setFont("Helvetica-Bold", 48)
+    c.drawCentredString(width/2, height-100, "Certificate of Completion")
+    
+    # Subtitle
+    c.setFillColor(colors.white)
+    c.setFont("Helvetica", 16)
+    c.drawCentredString(width/2, height-140, "This is to certify that")
+    
+    # Student Name
+    c.setFillColor(colors.HexColor('#06B6D4'))
+    c.setFont("Helvetica-Bold", 36)
+    c.drawCentredString(width/2, height-200, certificate_data['student_name'])
+    
+    # Completion text
+    c.setFillColor(colors.white)
+    c.setFont("Helvetica", 16)
+    c.drawCentredString(width/2, height-240, "has successfully completed")
+    
+    # Course Name
+    c.setFillColor(colors.HexColor('#3B82F6'))
+    c.setFont("Helvetica-Bold", 28)
+    c.drawCentredString(width/2, height-290, certificate_data['course_name'])
+    
+    # Duration
+    c.setFillColor(colors.white)
+    c.setFont("Helvetica", 14)
+    c.drawCentredString(width/2, height-330, f"Duration: {certificate_data['duration']}")
+    
+    # Internship ID and Date
+    c.setFont("Helvetica", 12)
+    c.drawString(80, 120, f"Internship ID: {certificate_data['internship_id']}")
+    c.drawString(80, 95, f"Issue Date: {certificate_data['issue_date'][:10]}")
+    
+    # Generate and add QR code
+    qr_data = f"https://train-lumen.preview.emergentagent.com/verify-certificate?id={certificate_data['internship_id']}"
+    qr_buffer = generate_qr_code(qr_data)
+    qr_image = ImageReader(qr_buffer)
+    c.drawImage(qr_image, width-180, 80, width=100, height=100)
+    
+    # Footer
+    c.setFillColor(colors.white)
+    c.setFont("Helvetica-Bold", 14)
+    c.drawCentredString(width/2, 60, "LumenXo Software Pvt. Ltd.")
+    c.setFont("Helvetica", 10)
+    c.drawCentredString(width/2, 40, "Founded by Bibhash Panda | Empowering Innovation")
+    
+    c.save()
+    buffer.seek(0)
+    return buffer
+
+async def send_course_assignment_email(student_email: str, student_name: str, course_name: str):
+    """Send email notification when course is assigned"""
+    if not resend.api_key or resend.api_key == '':
+        logging.warning("Resend API key not configured, skipping email")
+        return
+    
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <style>
+            body {{ font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px; }}
+            .container {{ max-width: 600px; margin: 0 auto; background: white; border-radius: 8px; overflow: hidden; }}
+            .header {{ background: linear-gradient(135deg, #3B82F6, #06B6D4); padding: 30px; text-align: center; }}
+            .header h1 {{ color: white; margin: 0; }}
+            .content {{ padding: 30px; }}
+            .content h2 {{ color: #3B82F6; }}
+            .course-box {{ background: #f0f9ff; border-left: 4px solid #3B82F6; padding: 15px; margin: 20px 0; }}
+            .button {{ display: inline-block; background: #3B82F6; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; margin-top: 20px; }}
+            .footer {{ background: #f9fafb; padding: 20px; text-align: center; color: #6b7280; font-size: 12px; }}
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>🎉 New Course Assigned!</h1>
+            </div>
+            <div class="content">
+                <h2>Hello {student_name},</h2>
+                <p>Great news! You've been assigned a new course on the LumenXo Learning Platform.</p>
+                
+                <div class="course-box">
+                    <h3 style="margin:0; color:#3B82F6;">📚 {course_name}</h3>
+                    <p style="margin:10px 0 0 0;">Duration: 2 months</p>
+                </div>
+                
+                <p><strong>What's Next?</strong></p>
+                <ul>
+                    <li>Login to your dashboard to access the course</li>
+                    <li>Watch video lectures at your own pace</li>
+                    <li>Complete assignments and track your progress</li>
+                    <li>Earn your certificate upon completion</li>
+                </ul>
+                
+                <p style="margin-top:20px;">
+                    <strong>🏆 Remember:</strong> Top 5 interns get paid stipend up to ₹8,000 and work on industrial projects!
+                </p>
+                
+                <a href="https://train-lumen.preview.emergentagent.com/dashboard" class="button">
+                    Go to Dashboard →
+                </a>
+            </div>
+            <div class="footer">
+                <p><strong>LumenXo Software Pvt. Ltd.</strong></p>
+                <p>Founded by Bibhash Panda | Empowering Innovation</p>
+                <p>Balasore, Odisha, India</p>
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+    
+    try:
+        params = {
+            "from": SENDER_EMAIL,
+            "to": [student_email],
+            "subject": f"🎓 New Course Assigned: {course_name}",
+            "html": html_content
+        }
+        
+        await asyncio.to_thread(resend.Emails.send, params)
+        logging.info(f"Email sent to {student_email} for course {course_name}")
+    except Exception as e:
+        logging.error(f"Failed to send email: {str(e)}")
+
 # ============ AUTH ROUTES ============
 
 @api_router.post("/auth/register", response_model=Token)
