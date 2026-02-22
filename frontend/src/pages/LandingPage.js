@@ -457,11 +457,12 @@ const LandingPage = () => {
       <footer className="py-12 px-6 border-t border-slate-800" data-testid="footer">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row justify-between items-center">
-            <div className="flex items-center space-x-2 mb-4 md:mb-0">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center">
-                <BookOpen className="w-6 h-6 text-white" />
-              </div>
-              <span className="text-xl font-bold gradient-text">LumenXo Software Pvt. Ltd.</span>
+            <div className="flex items-center space-x-3 mb-4 md:mb-0">
+              <img 
+                src="https://customer-assets.emergentagent.com/job_train-lumen/artifacts/azwe1n6b_BLACK%20BG%20LUMENXO-2%20TRANSPARENT.png" 
+                alt="LumenXo Software" 
+                className="h-12"
+              />
             </div>
             <div className="flex space-x-6">
               <a href="#" className="text-slate-400 hover:text-blue-400 transition-colors">
