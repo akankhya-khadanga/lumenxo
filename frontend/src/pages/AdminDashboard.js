@@ -275,6 +275,40 @@ const AdminDashboard = () => {
             ))}
           </div>
         </motion.section>
+
+        {/* Students Management Section */}
+        <motion.section
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="mt-12"
+        >
+          <h2 className="text-3xl font-bold mb-6">Manage Students</h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {students.map((student, idx) => (
+              <div
+                key={student.id}
+                onClick={() => handleStudentClick(student)}
+                className="glass-card p-6 cursor-pointer hover:border-blue-500/50 transition-all"
+                data-testid={`student-card-${idx}`}
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-400 rounded-full flex items-center justify-center text-white font-bold">
+                    {student.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <h3 className="font-bold">{student.name}</h3>
+                    <p className="text-sm text-slate-400">{student.email}</p>
+                  </div>
+                </div>
+                <div className="text-xs text-slate-500">
+                  <p>ID: {student.internship_id || 'N/A'}</p>
+                  <p className="mt-1">Click to assign courses</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </motion.section>
       </div>
 
       {/* Add Course Modal */}
