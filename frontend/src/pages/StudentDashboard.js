@@ -23,7 +23,9 @@ const StudentDashboard = () => {
   const fetchData = async () => {
     try {
       const [coursesRes, progressRes] = await Promise.all([
-        axios.get(`${API}/courses`),
+        axios.get(`${API}/courses/assigned`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }),
         axios.get(`${API}/progress/user/all`, {
           headers: { Authorization: `Bearer ${token}` }
         })
