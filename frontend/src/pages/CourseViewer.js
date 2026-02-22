@@ -166,7 +166,7 @@ const CourseViewer = () => {
                   {progress?.completed_modules?.length || 0} of {modules.length} modules completed
                 </p>
               </div>
-              <div className=\"space-y-2 max-h-[600px] overflow-y-auto\">
+              <div className="space-y-2 max-h-[600px] overflow-y-auto">
                 {modules.length === 0 && course?.video_url ? (
                   <button
                     onClick={() => setSelectedModule({
@@ -181,18 +181,18 @@ const CourseViewer = () => {
                         : 'bg-slate-800/30 border border-slate-700/50 hover:border-blue-500/30'
                     }`}
                   >
-                    <div className=\"flex items-start gap-3\">
-                      <Play className=\"w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5\" />
-                      <div className=\"flex-1 min-w-0\">
-                        <div className=\"text-sm font-semibold mb-1\">Course Video</div>
-                        <p className=\"text-xs text-slate-400\">Watch the main course content</p>
+                    <div className="flex items-start gap-3">
+                      <Play className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-semibold mb-1">Course Video</div>
+                        <p className="text-xs text-slate-400">Watch the main course content</p>
                       </div>
                     </div>
                   </button>
                 ) : modules.length === 0 ? (
-                  <div className=\"text-center py-8 text-slate-400\">
-                    <Lock className=\"w-8 h-8 mx-auto mb-2\" />
-                    <p className=\"text-sm\">No modules available yet</p>
+                  <div className="text-center py-8 text-slate-400">
+                    <Lock className="w-8 h-8 mx-auto mb-2" />
+                    <p className="text-sm">No modules available yet</p>
                   </div>
                 ) : (
                   modules.map((module, idx) => {
