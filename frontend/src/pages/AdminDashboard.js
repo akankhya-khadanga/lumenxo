@@ -21,7 +21,8 @@ const AdminDashboard = () => {
     description: '',
     category: '',
     duration: '',
-    thumbnail: ''
+    thumbnail: '',
+    video_url: ''
   });
 
   useEffect(() => {
