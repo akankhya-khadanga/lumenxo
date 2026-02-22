@@ -45,13 +45,19 @@ const StudentDashboard = () => {
     return progress ? progress.progress_percentage : 0;
   };
 
-  const enrolledCourses = courses.filter(course => 
-    progressData.some(p => p.course_id === course.id)
+  // All assigned courses (show all, not just those with progress)
+  const enrolledCourses = courses;
+  
+  // Separate into started and not started for better UX
+  const startedCourses = courses.filter(course => 
+    progressData.some(p => p.course_id === course.id && p.progress_percentage > 0)
+  );
+  
+  const notStartedCourses = courses.filter(course =>
+    !progressData.some(p => p.course_id === course.id && p.progress_percentage > 0)
   );
 
-  const availableCourses = courses.filter(course => 
-    !progressData.some(p => p.course_id === course.id)
-  );
+  const availableCourses = [];
 
   const handleLogout = () => {
     logout();
