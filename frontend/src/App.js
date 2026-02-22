@@ -31,15 +31,26 @@ const ProtectedRoute = ({ children, requiredRole }) => {
 };
 
 function AppRoutes() {
+  const { user } = useAuth();
+  
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/verify-certificate" element={<CertificateVerification />} />
       <Route
         path="/dashboard"
         element={
           <ProtectedRoute>
-            <StudentDashboard />
+            {user?.role === 'admin' ? <AdminDashboard /> : <StudentDashboard />}
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute requiredRole="admin">
+            <AdminDashboard />
           </ProtectedRoute>
         }
       />
