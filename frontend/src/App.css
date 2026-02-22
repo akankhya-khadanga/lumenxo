@@ -100,3 +100,18 @@ h1, h2, h3, h4, h5, h6 {
 ::-webkit-scrollbar-thumb:hover {
   background: #06B6D4;
 }
+
+/* Smooth cursor */
+.cursor-fancy {
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%233B82F6" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>'), auto;
+}
+
+.cursor-fancy a,
+.cursor-fancy button {
+  cursor: pointer;
+}
+
+/* Smooth transitions */
+* {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
