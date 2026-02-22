@@ -1,0 +1,314 @@
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import { Plus, BookOpen, Users, Award, LogOut, Trash2, Edit, X } from 'lucide-react';
+import { toast } from 'sonner';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const AdminDashboard = () => {
+  const navigate = useNavigate();
+  const { user, logout, token } = useAuth();
+  const [courses, setCourses] = useState([]);
+  const [students, setStudents] = useState([]);
+  const [showAddCourse, setShowAddCourse] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [courseForm, setCourseForm] = useState({
+    title: '',
+    description: '',
+    category: '',
+    duration: '',
+    thumbnail: ''
+  });
+
+  useEffect(() => {
+    if (user?.role !== 'admin') {
+      toast.error('Admin access required');
+      navigate('/dashboard');
+      return;
+    }
+    fetchData();
+  }, [user]);
+
+  const fetchData = async () => {
+    try {
+      const [coursesRes, studentsRes] = await Promise.all([
+        axios.get(`${API}/courses`),
+        axios.get(`${API}/admin/students`, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+      ]);
+      setCourses(coursesRes.data);
+      setStudents(studentsRes.data);
+    } catch (error) {
+      console.error('Failed to fetch data:', error);
+      toast.error('Failed to load dashboard data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddCourse = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.post(`${API}/courses`, courseForm, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Course added successfully!');
+      setCourseForm({ title: '', description: '', category: '', duration: '', thumbnail: '' });
+      setShowAddCourse(false);
+      fetchData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to add course');
+    }
+  };
+
+  const handleDeleteCourse = async (courseId) => {
+    if (!window.confirm('Are you sure you want to delete this course?')) return;
+    
+    try {
+      await axios.delete(`${API}/courses/${courseId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Course deleted successfully');
+      fetchData();
+    } catch (error) {
+      toast.error('Failed to delete course');
+    }
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <div className="text-blue-400 text-xl">Loading admin dashboard...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-50">
+      {/* Header */}
+      <header className="glass-card border-b border-blue-500/10 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+          <div className="flex items-center space-x-3">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_train-lumen/artifacts/azwe1n6b_BLACK%20BG%20LUMENXO-2%20TRANSPARENT.png" 
+              alt="LumenXo Software" 
+              className="h-12"
+            />
+            <span className="text-sm bg-purple-500/20 text-purple-400 px-3 py-1 rounded-full">Admin</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="text-right hidden sm:block">
+              <div className="font-semibold">{user?.name}</div>
+              <div className="text-sm text-slate-400">{user?.email}</div>
+            </div>
+            <button onClick={handleLogout} className="btn-outline flex items-center gap-2" data-testid="admin-logout">
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-6 py-12">
+        {/* Welcome */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
+          <h1 className="text-4xl sm:text-5xl font-bold mb-4">
+            Welcome back, <span className="gradient-text">Admin</span>!
+          </h1>
+          <p className="text-slate-400 text-lg">Manage your LMS platform</p>
+        </motion.div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="glass-card p-6"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center">
+                <BookOpen className="w-6 h-6 text-blue-400" />
+              </div>
+            </div>
+            <div className="text-3xl font-bold mb-1">{courses.length}</div>
+            <div className="text-slate-400">Total Courses</div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="glass-card p-6"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-12 h-12 bg-cyan-500/20 rounded-xl flex items-center justify-center">
+                <Users className="w-6 h-6 text-cyan-400" />
+              </div>
+            </div>
+            <div className="text-3xl font-bold mb-1">{students.length}</div>
+            <div className="text-slate-400">Total Students</div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="glass-card p-6"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center">
+                <Award className="w-6 h-6 text-purple-400" />
+              </div>
+            </div>
+            <div className="text-3xl font-bold mb-1">-</div>
+            <div className="text-slate-400">Certificates Issued</div>
+          </motion.div>
+        </div>
+
+        {/* Courses Section */}
+        <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-3xl font-bold">Manage Courses</h2>
+            <button
+              onClick={() => setShowAddCourse(true)}
+              className="btn-primary flex items-center gap-2"
+              data-testid="add-course-button"
+            >
+              <Plus className="w-5 h-5" />
+              Add Course
+            </button>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {courses.map((course, idx) => (
+              <div key={course.id} className="glass-card p-6" data-testid={`course-card-${idx}`}>
+                <h3 className="text-xl font-bold mb-2">{course.title}</h3>
+                <p className="text-slate-400 text-sm mb-3">{course.description}</p>
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-block px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs font-semibold">
+                    {course.category}
+                  </span>
+                  <span className="text-sm text-slate-400">{course.duration}</span>
+                </div>
+                <div className="flex gap-2">
+                  <button className="flex-1 btn-outline text-sm py-2">
+                    <Edit className="w-4 h-4 inline mr-1" />
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDeleteCourse(course.id)}
+                    className="px-4 py-2 bg-red-500/20 text-red-400 rounded-lg hover:bg-red-500/30 transition-colors"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </motion.section>
+      </div>
+
+      {/* Add Course Modal */}
+      {showAddCourse && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-6">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="glass-card p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-bold">Add New Course</h2>
+              <button onClick={() => setShowAddCourse(false)} className="text-slate-400 hover:text-white">
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddCourse} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">Course Title</label>
+                <input
+                  type="text"
+                  required
+                  value={courseForm.title}
+                  onChange={(e) => setCourseForm({ ...courseForm, title: e.target.value })}
+                  className="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500"
+                  placeholder="e.g., Artificial Intelligence Fundamentals"
+                  data-testid="course-title-input"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">Description</label>
+                <textarea
+                  required
+                  value={courseForm.description}
+                  onChange={(e) => setCourseForm({ ...courseForm, description: e.target.value })}
+                  className="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 resize-none"
+                  rows={4}
+                  placeholder="Brief description of the course"
+                  data-testid="course-description-input"
+                />
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">Category</label>
+                  <select
+                    required
+                    value={courseForm.category}
+                    onChange={(e) => setCourseForm({ ...courseForm, category: e.target.value })}
+                    className="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500"
+                    data-testid="course-category-select"
+                  >
+                    <option value="">Select Category</option>
+                    <option value="AI">Artificial Intelligence</option>
+                    <option value="ML">Machine Learning</option>
+                    <option value="Data Science">Data Science</option>
+                    <option value="Web Development">Web Development</option>
+                    <option value="Cybersecurity">Cybersecurity</option>
+                    <option value="Deep Learning">Deep Learning</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2">Duration</label>
+                  <input
+                    type="text"
+                    required
+                    value={courseForm.duration}
+                    onChange={(e) => setCourseForm({ ...courseForm, duration: e.target.value })}
+                    className="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500"
+                    placeholder="e.g., 8 weeks"
+                    data-testid="course-duration-input"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-4 pt-4">
+                <button type="button" onClick={() => setShowAddCourse(false)} className="flex-1 btn-outline">
+                  Cancel
+                </button>
+                <button type="submit" className="flex-1 btn-primary" data-testid="submit-course-button">
+                  Add Course
+                </button>
+              </div>
+            </form>
+          </motion.div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AdminDashboard;
