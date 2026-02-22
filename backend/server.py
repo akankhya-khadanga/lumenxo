@@ -107,6 +107,22 @@ class Progress(ProgressBase):
     id: str
     last_accessed: str
 
+class CertificateBase(BaseModel):
+    user_id: str
+    course_id: str
+    internship_id: str
+    student_name: str
+    course_name: str
+    duration: str
+    issue_date: str
+
+class Certificate(CertificateBase):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+
+class CertificateVerify(BaseModel):
+    search_query: str  # Can be internship_id or student name
+
 class ContactMessage(BaseModel):
     name: str
     email: EmailStr
