@@ -69,11 +69,12 @@ const StudentDashboard = () => {
       {/* Header */}
       <header className="glass-card border-b border-blue-500/10 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-          <div className="flex items-center space-x-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-2xl font-bold gradient-text">LumenXo</span>
+          <div className="flex items-center space-x-3">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_train-lumen/artifacts/azwe1n6b_BLACK%20BG%20LUMENXO-2%20TRANSPARENT.png" 
+              alt="LumenXo Software" 
+              className="h-10"
+            />
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right hidden sm:block">
