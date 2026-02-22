@@ -48,7 +48,8 @@ const LandingPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-50">
+    <div className="min-h-screen bg-slate-950 text-slate-50 cursor-fancy">
+      <PromoPopup />
       {/* Navigation */}
       <nav className="fixed top-0 w-full z-50 glass-card border-b border-blue-500/10">
         <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
