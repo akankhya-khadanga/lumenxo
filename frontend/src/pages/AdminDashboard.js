@@ -497,22 +497,34 @@ const AdminDashboard = () => {
             <div>
               <h3 className="text-lg font-semibold mb-3">Available Courses</h3>
               <div className="space-y-2">
-                {courses
-                  .filter(course => !studentCourses.some(sc => sc.id === course.id))
-                  .map((course) => (
-                    <div key={course.id} className="flex items-center justify-between bg-slate-800/50 border border-slate-700 rounded-lg p-4 hover:border-blue-500/50 transition-colors">
-                      <div>
-                        <h4 className="font-semibold">{course.title}</h4>
-                        <p className="text-sm text-slate-400">{course.category} • {course.duration}</p>
+                {courses.filter(course => !studentCourses.some(sc => sc.id === course.id)).length === 0 ? (
+                  <div className="text-center py-12 glass-card border border-slate-700">
+                    <BookOpen className="w-12 h-12 mx-auto mb-3 text-slate-600" />
+                    <p className="text-slate-400 mb-2">No courses available to assign</p>
+                    <p className="text-sm text-slate-500">
+                      {courses.length === 0 
+                        ? "Please create courses first using the 'Add Course' button above."
+                        : "All available courses have been assigned to this student."}
+                    </p>
+                  </div>
+                ) : (
+                  courses
+                    .filter(course => !studentCourses.some(sc => sc.id === course.id))
+                    .map((course) => (
+                      <div key={course.id} className="flex items-center justify-between bg-slate-800/50 border border-slate-700 rounded-lg p-4 hover:border-blue-500/50 transition-colors">
+                        <div>
+                          <h4 className="font-semibold">{course.title}</h4>
+                          <p className="text-sm text-slate-400">{course.category} • {course.duration}</p>
+                        </div>
+                        <button
+                          onClick={() => handleAssignCourse(course.id)}
+                          className="px-4 py-2 bg-blue-500/20 text-blue-400 rounded-lg hover:bg-blue-500/30 transition-colors"
+                        >
+                          Assign
+                        </button>
                       </div>
-                      <button
-                        onClick={() => handleAssignCourse(course.id)}
-                        className="px-4 py-2 bg-blue-500/20 text-blue-400 rounded-lg hover:bg-blue-500/30 transition-colors"
-                      >
-                        Assign
-                      </button>
-                    </div>
-                  ))}
+                    ))
+                )}
               </div>
             </div>
 
