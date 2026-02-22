@@ -477,7 +477,7 @@ const LandingPage = () => {
             </div>
           </div>
           <div className="text-center mt-8 text-slate-500 text-sm">
-            © 2024 LumenXo Software Pvt. Ltd. All rights reserved.
+            © 2025 LumenXo Software Pvt. Ltd. All rights reserved. | CIN: U62013OD2025PTC048859
           </div>
         </div>
       </footer>
