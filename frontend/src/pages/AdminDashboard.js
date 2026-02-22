@@ -364,12 +364,22 @@ const AdminDashboard = () => {
                     data-testid="course-category-select"
                   >
                     <option value="">Select Category</option>
-                    <option value="AI">Artificial Intelligence</option>
-                    <option value="ML">Machine Learning</option>
+                    <option value="Machine Learning">Machine Learning</option>
+                    <option value="Artificial Intelligence">Artificial Intelligence</option>
                     <option value="Data Science">Data Science</option>
+                    <option value="Cloud Computing">Cloud Computing</option>
+                    <option value="Cyber Security">Cyber Security</option>
                     <option value="Web Development">Web Development</option>
-                    <option value="Cybersecurity">Cybersecurity</option>
-                    <option value="Deep Learning">Deep Learning</option>
+                    <option value="Programming in Python">Programming in Python</option>
+                    <option value="Programming in Java">Programming in Java</option>
+                    <option value="Digital Marketing">Digital Marketing</option>
+                    <option value="Finance">Finance</option>
+                    <option value="HR">HR</option>
+                    <option value="Autocad">Autocad</option>
+                    <option value="Embedded System">Embedded System</option>
+                    <option value="IOT">IOT</option>
+                    <option value="Robotics">Robotics</option>
+                    <option value="UI UX and Graphics Design">UI UX and Graphics Design</option>
                   </select>
                 </div>
 
