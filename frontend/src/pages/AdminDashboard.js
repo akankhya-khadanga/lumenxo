@@ -391,7 +391,7 @@ const AdminDashboard = () => {
                     value={courseForm.duration}
                     onChange={(e) => setCourseForm({ ...courseForm, duration: e.target.value })}
                     className="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500"
-                    placeholder="e.g., 8 weeks"
+                    placeholder="2 months"
                     data-testid="course-duration-input"
                   />
                 </div>
