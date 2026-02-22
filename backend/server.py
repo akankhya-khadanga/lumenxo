@@ -64,6 +64,7 @@ class CourseBase(BaseModel):
     category: str
     thumbnail: Optional[str] = None
     duration: str  # e.g., "8 weeks"
+    video_url: Optional[str] = None  # Google Drive link
 
 class CourseCreate(CourseBase):
     pass
