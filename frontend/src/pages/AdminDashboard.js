@@ -412,6 +412,79 @@ const AdminDashboard = () => {
           </motion.div>
         </div>
       )}
+
+      {/* Assign Course Modal */}
+      {showAssignCourse && selectedStudent && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-6">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="glass-card p-8 max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex justify-between items-center mb-6">
+              <div>
+                <h2 className="text-2xl font-bold">Assign Courses</h2>
+                <p className="text-slate-400">Student: {selectedStudent.name}</p>
+              </div>
+              <button onClick={() => setShowAssignCourse(false)} className="text-slate-400 hover:text-white">
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            {/* Assigned Courses */}
+            {studentCourses.length > 0 && (
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold mb-3 text-green-400">Assigned Courses</h3>
+                <div className="space-y-2">
+                  {studentCourses.map((course) => (
+                    <div key={course.id} className="flex items-center justify-between bg-green-500/10 border border-green-500/30 rounded-lg p-4">
+                      <div>
+                        <h4 className="font-semibold">{course.title}</h4>
+                        <p className="text-sm text-slate-400">{course.category}</p>
+                      </div>
+                      <button
+                        onClick={() => handleUnassignCourse(course.id)}
+                        className="px-3 py-1 bg-red-500/20 text-red-400 rounded hover:bg-red-500/30 transition-colors text-sm"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Available Courses */}
+            <div>
+              <h3 className="text-lg font-semibold mb-3">Available Courses</h3>
+              <div className="space-y-2">
+                {courses
+                  .filter(course => !studentCourses.some(sc => sc.id === course.id))
+                  .map((course) => (
+                    <div key={course.id} className="flex items-center justify-between bg-slate-800/50 border border-slate-700 rounded-lg p-4 hover:border-blue-500/50 transition-colors">
+                      <div>
+                        <h4 className="font-semibold">{course.title}</h4>
+                        <p className="text-sm text-slate-400">{course.category} • {course.duration}</p>
+                      </div>
+                      <button
+                        onClick={() => handleAssignCourse(course.id)}
+                        className="px-4 py-2 bg-blue-500/20 text-blue-400 rounded-lg hover:bg-blue-500/30 transition-colors"
+                      >
+                        Assign
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-slate-700">
+              <button onClick={() => setShowAssignCourse(false)} className="w-full btn-outline">
+                Close
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 };
