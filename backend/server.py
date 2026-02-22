@@ -622,6 +622,63 @@ async def get_user_certificates(current_user: User = Depends(get_current_user)):
     certificates = await db.certificates.find({"user_id": current_user.id}, {"_id": 0}).to_list(100)
     return [Certificate(**cert) for cert in certificates]
 
+@api_router.get("/certificates/download/{internship_id}")
+async def download_certificate(internship_id: str):
+    from fastapi.responses import StreamingResponse
+    
+    # Get certificate
+    certificate = await db.certificates.find_one({"internship_id": internship_id}, {"_id": 0})
+    if not certificate:
+        raise HTTPException(status_code=404, detail="Certificate not found")
+    
+    # Generate PDF
+    pdf_buffer = generate_certificate_pdf(certificate)
+    
+    return StreamingResponse(
+        pdf_buffer,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename=LumenXo_Certificate_{internship_id}.pdf"
+        }
+    )
+
+# ============ LEADERBOARD ROUTE ============
+
+@api_router.get("/leaderboard")
+async def get_leaderboard():
+    # Get all students with their progress
+    students = await db.users.find({"role": "student"}, {"_id": 0}).to_list(1000)
+    
+    leaderboard = []
+    for student in students:
+        # Get student's progress
+        progress_list = await db.progress.find({"user_id": student["id"]}, {"_id": 0}).to_list(100)
+        
+        # Calculate stats
+        total_courses = len(progress_list)
+        completed_courses = sum(1 for p in progress_list if p.get("progress_percentage", 0) >= 100)
+        avg_progress = sum(p.get("progress_percentage", 0) for p in progress_list) / len(progress_list) if progress_list else 0
+        
+        # Get certificates count
+        certs_count = await db.certificates.count_documents({"user_id": student["id"]})
+        
+        leaderboard.append({
+            "id": student["id"],
+            "name": student["name"],
+            "email": student["email"],
+            "internship_id": student.get("internship_id"),
+            "total_courses": total_courses,
+            "completed_courses": completed_courses,
+            "avg_progress": round(avg_progress, 1),
+            "certificates": certs_count,
+            "score": round(avg_progress + (completed_courses * 10) + (certs_count * 5), 1)
+        })
+    
+    # Sort by score descending
+    leaderboard.sort(key=lambda x: x["score"], reverse=True)
+    
+    return leaderboard[:10]  # Top 10
+
 # ============ ADMIN ROUTES ============
 
 @api_router.get("/admin/students", response_model=List[User])
