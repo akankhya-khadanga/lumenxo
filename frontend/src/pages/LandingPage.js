@@ -147,9 +147,17 @@ const LandingPage = () => {
             className="text-center mb-16"
           >
             <h2 className="text-4xl sm:text-5xl font-bold mb-4 gradient-text">About LumenXo</h2>
-            <p className="text-slate-400 max-w-3xl mx-auto text-lg">
-              LumenXo Software Pvt. Ltd. is a leading technology training company dedicated to empowering the next generation of tech professionals. We provide comprehensive internship programs and skill development courses designed to bridge the gap between academic learning and industry requirements.
-            </p>
+            <div className="text-slate-400 max-w-3xl mx-auto text-lg space-y-4">
+              <p>
+                <span className="text-blue-400 font-semibold">LumenXo Software Pvt. Ltd.</span> is a dynamic software company registered in India, specializing in cutting-edge technology solutions and professional training programs. Based in Balasore, Odisha, we are committed to empowering innovation through excellence in IT consulting, software development, and skill enhancement.
+              </p>
+              <p>
+                Our expertise spans across <span className="text-slate-300 font-medium">Artificial Intelligence, Machine Learning, Web3 solutions, Web & Mobile Development, Cybersecurity, and Cloud Consulting</span>. We bridge the gap between academic learning and industry requirements, translating innovative ideas into powerful technological solutions.
+              </p>
+              <p className="text-sm text-slate-500 italic">
+                Founded by Bibhash Panda, LumenXo operates with the mission of "Empowering Innovation" - nurturing the next generation of tech professionals through comprehensive internship programs and industry-aligned skill development courses.
+              </p>
+            </div>
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8">
