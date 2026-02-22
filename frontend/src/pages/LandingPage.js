@@ -166,8 +166,8 @@ const LandingPage = () => {
               <p>
                 Our expertise spans across <span className="text-slate-300 font-medium">Artificial Intelligence, Machine Learning, Web3 solutions, Web & Mobile Development, Cybersecurity, and Cloud Consulting</span>. We bridge the gap between academic learning and industry requirements, translating innovative ideas into powerful technological solutions.
               </p>
-              <p className="text-sm text-slate-500 italic">
-                Founded by Bibhash Panda, LumenXo operates with the mission of "Empowering Innovation" - nurturing the next generation of tech professionals through comprehensive internship programs and industry-aligned skill development courses.
+              <p className="text-slate-300 font-medium">
+                Stimulating motivation, building real-world skills, and creating job-ready professionals through hands-on training and industry projects.
               </p>
             </div>
           </motion.div>
