@@ -36,6 +36,10 @@ SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'lumenxo-secret-key-change-in-prod
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 
+# Email setup
+resend.api_key = os.environ.get('RESEND_API_KEY', '')
+SENDER_EMAIL = os.environ.get('SENDER_EMAIL', 'onboarding@resend.dev')
+
 security = HTTPBearer()
 
 # Create the main app
