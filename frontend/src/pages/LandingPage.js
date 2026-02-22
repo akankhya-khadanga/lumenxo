@@ -55,13 +55,14 @@ const LandingPage = () => {
             <img 
               src="https://customer-assets.emergentagent.com/job_train-lumen/artifacts/azwe1n6b_BLACK%20BG%20LUMENXO-2%20TRANSPARENT.png" 
               alt="LumenXo Software" 
-              className="h-10"
+              className="h-14"
             />
           </div>
           <div className="hidden md:flex space-x-8">
             <a href="#about" className="text-slate-300 hover:text-blue-400 transition-colors">About</a>
             <a href="#courses" className="text-slate-300 hover:text-blue-400 transition-colors">Courses</a>
             <a href="#internships" className="text-slate-300 hover:text-blue-400 transition-colors">Internships</a>
+            <button onClick={() => navigate('/verify-certificate')} className="text-slate-300 hover:text-blue-400 transition-colors">Certification</button>
             <a href="#contact" className="text-slate-300 hover:text-blue-400 transition-colors">Contact</a>
           </div>
           <button
