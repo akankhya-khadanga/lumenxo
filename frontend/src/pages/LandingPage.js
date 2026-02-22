@@ -67,13 +67,21 @@ const LandingPage = () => {
             <button onClick={() => navigate('/verify-certificate')} className="text-slate-300 hover:text-blue-400 transition-colors">Certification</button>
             <a href="#contact" className="text-slate-300 hover:text-blue-400 transition-colors">Contact</a>
           </div>
-          <button
-            onClick={() => navigate('/login')}
-            className="btn-primary"
-            data-testid="nav-login-button"
-          >
-            Login
-          </button>
+          <div className="flex gap-3">
+            <button
+              onClick={() => navigate('/login')}
+              className="btn-outline px-6"
+              data-testid="nav-signup-button"
+            >
+              Sign Up
+            </button>
+            <button
+              onClick={() => navigate('/login')}\n              className="btn-primary"
+              data-testid="nav-login-button"
+            >
+              Login
+            </button>
+          </div>
         </div>
       </nav>
 
