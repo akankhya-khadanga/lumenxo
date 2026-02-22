@@ -59,7 +59,7 @@ const AdminDashboard = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       toast.success('Course added successfully!');
-      setCourseForm({ title: '', description: '', category: '', duration: '', thumbnail: '' });
+      setCourseForm({ title: '', description: '', category: '', duration: '', thumbnail: '', video_url: '' });
       setShowAddCourse(false);
       fetchData();
     } catch (error) {
