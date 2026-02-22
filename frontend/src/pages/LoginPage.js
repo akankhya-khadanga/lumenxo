@@ -54,11 +54,12 @@ const LoginPage = () => {
         className="w-full max-w-md relative z-10"
       >
         {/* Logo */}
-        <div className="flex items-center justify-center space-x-2 mb-8">
-          <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-xl flex items-center justify-center">
-            <BookOpen className="w-7 h-7 text-white" />
-          </div>
-          <span className="text-3xl font-bold gradient-text">LumenXo</span>
+        <div className="flex items-center justify-center mb-8">
+          <img 
+            src="https://customer-assets.emergentagent.com/job_train-lumen/artifacts/azwe1n6b_BLACK%20BG%20LUMENXO-2%20TRANSPARENT.png" 
+            alt="LumenXo Software" 
+            className="h-16"
+          />
         </div>
 
         {/* Form */}
