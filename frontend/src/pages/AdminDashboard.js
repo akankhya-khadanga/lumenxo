@@ -84,6 +84,60 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleStudentClick = async (student) => {
+    setSelectedStudent(student);
+    try {
+      const response = await axios.get(`${API}/admin/student/${student.id}/courses`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setStudentCourses(response.data);
+      setShowAssignCourse(true);
+    } catch (error) {
+      toast.error('Failed to load student courses');
+    }
+  };
+
+  const handleAssignCourse = async (courseId) => {
+    try {
+      await axios.post(`${API}/admin/assign-course`, {
+        student_id: selectedStudent.id,
+        course_id: courseId
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Course assigned successfully!');
+      
+      // Reload student courses
+      const response = await axios.get(`${API}/admin/student/${selectedStudent.id}/courses`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setStudentCourses(response.data);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to assign course');
+    }
+  };
+
+  const handleUnassignCourse = async (courseId) => {
+    try {
+      await axios.delete(`${API}/admin/unassign-course`, {
+        data: {
+          student_id: selectedStudent.id,
+          course_id: courseId
+        },
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Course unassigned successfully');
+      
+      // Reload student courses
+      const response = await axios.get(`${API}/admin/student/${selectedStudent.id}/courses`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setStudentCourses(response.data);
+    } catch (error) {
+      toast.error('Failed to unassign course');
+    }
+  };
+
   const handleLogout = () => {
     logout();
     navigate('/login');
