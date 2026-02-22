@@ -476,19 +476,30 @@ const LandingPage = () => {
               />
             </div>
             <div className="flex space-x-6">
-              <a href="#" className="text-slate-400 hover:text-blue-400 transition-colors">
-                <Linkedin className="w-5 h-5" />
+              <a href="https://www.facebook.com/people/LumenXo-Inc/61573160147922/" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-blue-400 transition-colors">
+                <Facebook className="w-5 h-5" />
               </a>
-              <a href="#" className="text-slate-400 hover:text-blue-400 transition-colors">
+              <a href="https://x.com/Lumenxoinc" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-blue-400 transition-colors">
                 <Twitter className="w-5 h-5" />
               </a>
-              <a href="#" className="text-slate-400 hover:text-blue-400 transition-colors">
-                <Github className="w-5 h-5" />
+              <a href="https://www.instagram.com/lumenxo__/" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-blue-400 transition-colors">
+                <Instagram className="w-5 h-5" />
+              </a>
+              <a href="https://tr.ee/FsF_Mbaqy9" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-blue-400 transition-colors">
+                <Linkedin className="w-5 h-5" />
+              </a>
+              <a href="https://www.youtube.com/@Lumenxo" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-blue-400 transition-colors">
+                <Youtube className="w-5 h-5" />
               </a>
             </div>
           </div>
-          <div className="text-center mt-8 text-slate-500 text-sm">
-            © 2025 LumenXo Software Pvt. Ltd. All rights reserved. | CIN: U62013OD2025PTC048859
+          <div className="text-center mt-6 text-slate-500 text-sm space-y-2">
+            <p>© 2025 LumenXo Software Pvt. Ltd. All rights reserved. | CIN: U62013OD2025PTC048859</p>
+            <p className="text-blue-400">
+              <a href="https://www.lumenxo.com" target="_blank" rel="noopener noreferrer" className="hover:underline">
+                Want to build projects with industry experts? Visit career option at www.lumenxo.com
+              </a>
+            </p>
           </div>
         </div>
       </footer>
